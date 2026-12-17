@@ -14,14 +14,26 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <script>
-/* ★ 報名系統網址：換部署網址時只要改這一行 ★ */
+/* ★ 報名系統網址 ★
+   APP_URL：分享用的短網址（電腦、Safari 點「前往報名系統」用）
+   EXEC_URL：Apps Script 正式部署網址（/exec 結尾），主畫面 App 用來保持登入 */
 const APP_URL = 'https://is.gd/TrtZBq';
+const EXEC_URL = '';
 
-/* 從主畫面打開（iPhone 的 standalone、Android 的 ?app=1）就直接進報名系統 */
+/* 主畫面 App 的登入保存在這一頁（iPhone 關掉 App 也不會消失） */
+const ls = { get: k => { try { return localStorage.getItem(k) } catch (_) { return null } },
+             set: (k, v) => { try { localStorage.setItem(k, v) } catch (_) {} },
+             del: k => { try { localStorage.removeItem(k) } catch (_) {} } };
+const q = new URLSearchParams(location.search);
+if (q.get('save')) ls.set('hcpa_tok', q.get('save'));
+if (q.get('logout')) ls.del('hcpa_tok');
 const fromHome = window.navigator.standalone === true
   || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
-  || /[?&]app=1\b/.test(location.search);
-if (fromHome) location.replace(APP_URL);
+  || q.get('app') === '1' || q.has('save') || q.has('logout');
+if (fromHome) {
+  const t = ls.get('hcpa_tok');
+  location.replace(EXEC_URL ? EXEC_URL + '?app=1' + (t ? '&t=' + encodeURIComponent(t) : '') : APP_URL);
+}
 </script>
 <style>
 :root{--g:#1f4d33;--g2:#3d6b3f;--gold:#c99a2e;--bg:#f6f4ee;--ink:#1d2a22;--mute:#5d6b62}
