@@ -32,7 +32,18 @@ document.cookie = 'hcpa_dev=' + dev + ';max-age=31536000;path=/;SameSite=Lax;Sec
 const fromHome = window.navigator.standalone === true
   || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
   || /[?&]app=1\b/.test(location.search);
-if (fromHome) setTimeout(() => location.replace(EXEC_URL ? EXEC_URL + '?app=1&dev=' + dev : APP_URL), 300);  /* 等 0.3 秒讓手機把裝置碼存好 */
+/* 報名系統嵌在這一頁裡打開：網址維持 github.io，也不會出現 Google 的提醒列 */
+const qs = new URLSearchParams(location.search), sid = (qs.get('s') || '').replace(/[^\w-]/g, '');
+const embed = EXEC_URL && (fromHome || qs.has('go') || sid);
+if (embed) {
+  document.documentElement.classList.add('embed');
+  const src = EXEC_URL + '?app=1&dev=' + dev + (sid ? '&s=' + sid : '');
+  addEventListener('DOMContentLoaded', () => {
+    const f = document.createElement('iframe');
+    f.src = src; f.title = 'HCPA 球敘報名'; f.allow = 'clipboard-write';
+    document.body.appendChild(f);
+  });
+} else if (fromHome) location.replace(APP_URL);
 </script>
 <style>
 :root{--g:#1f4d33;--g2:#3d6b3f;--gold:#c99a2e;--bg:#f6f4ee;--ink:#1d2a22;--mute:#5d6b62}
@@ -50,6 +61,8 @@ ol{margin:0;padding-left:1.4em}li{margin-bottom:10px}
 b.k{color:var(--g2)}
 .warn{background:#fff6e0;border:1.5px solid var(--gold);border-radius:14px;padding:14px 16px;margin-top:18px;font-weight:600}
 [hidden]{display:none!important}
+html.embed,html.embed body{margin:0;height:100%;overflow:hidden;background:#1d4f91}html.embed main{display:none}
+html.embed iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
 </style>
 </head>
 <body>
@@ -88,7 +101,7 @@ b.k{color:var(--g2)}
 </main>
 <script>
 {
-  document.getElementById('go').href = APP_URL;
+  document.getElementById('go').href = EXEC_URL ? '?go=1' : APP_URL;
   const ua = navigator.userAgent;
   const isIOS = /iPhone|iPad|iPod/.test(ua), isAndroid = /Android/.test(ua);
   if (/\bLine\//i.test(ua)) document.getElementById('inline').hidden = false;
