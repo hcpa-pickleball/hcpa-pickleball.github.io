@@ -84,12 +84,11 @@ b.k{color:var(--g2)}
     </ol>
   </div>
 
-  <p class="sub" style="margin-top:22px;font-size:14px">裝置碼末四碼：<span id="devtail"></span><br>之後從主畫面的會徽圖示打開，就會直接進入報名系統。<br>第一次請用 LINE 登入；登入完成後切回 App 即可。</p>
+  <p class="sub" style="margin-top:22px;font-size:14px">之後從主畫面的會徽圖示打開，就會直接進入報名系統。<br>第一次請用 LINE 登入；登入完成後切回 App 即可。</p>
 </main>
 <script>
 {
   document.getElementById('go').href = APP_URL;
-  document.getElementById('devtail').textContent = dev.slice(-4);
   const ua = navigator.userAgent;
   const isIOS = /iPhone|iPad|iPod/.test(ua), isAndroid = /Android/.test(ua);
   if (/\bLine\//i.test(ua)) document.getElementById('inline').hidden = false;
