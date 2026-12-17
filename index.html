@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- HCPA 球敘報名 入口頁（GitHub Pages 版 v34） -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -34,10 +35,16 @@ const fromHome = window.navigator.standalone === true
   || /[?&]app=1\b/.test(location.search);
 /* 報名系統嵌在這一頁裡打開：網址維持 github.io，也不會出現 Google 的提醒列 */
 const qs = new URLSearchParams(location.search), sid = (qs.get('s') || '').replace(/[^\w-]/g, '');
-const embed = EXEC_URL && (fromHome || qs.has('go') || sid);
+/* LINE 登入完成後會回到這一頁（帶 code、state），交給報名系統完成登入 */
+const lineBack = qs.has('state') && (qs.has('code') || qs.has('error'));
+const embed = EXEC_URL && (fromHome || qs.has('go') || sid || lineBack);
 if (embed) {
   document.documentElement.classList.add('embed');
-  const src = EXEC_URL + '?app=1&dev=' + dev + (sid ? '&s=' + sid : '');
+  let src = EXEC_URL + '?app=1&dev=' + dev + (sid ? '&s=' + sid : '');
+  if (lineBack) {
+    ['code', 'state', 'error'].forEach(k => { if (qs.get(k)) src += '&' + k + '=' + encodeURIComponent(qs.get(k)); });
+    try { history.replaceState(null, '', location.pathname + '?go=1'); } catch (_) {}   /* 網址列不留登入碼 */
+  }
   addEventListener('DOMContentLoaded', () => {
     const f = document.createElement('iframe');
     f.src = src; f.title = 'HCPA 球敘報名'; f.allow = 'clipboard-write';
