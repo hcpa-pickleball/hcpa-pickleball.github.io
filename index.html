@@ -21,18 +21,18 @@ const APP_URL = 'https://is.gd/TrtZBq';
 const EXEC_URL = 'https://script.google.com/macros/s/AKfycbyOg7gNvPRbb3uWEsedvEBzukzBX6O4BDGkd_1U5wzefKHd3RzDKfW2KoUakNoc2LB1/exec';
 
 /* 主畫面 App 的裝置碼保存在這一頁（iPhone 關掉 App 也不會消失），系統用它記住這支手機的 LINE 登入 */
+/* 裝置碼同時存在 localStorage 和 cookie（一年），任一個還在就沿用 */
+const ck = () => (document.cookie.match(/(?:^|;\s*)hcpa_dev=([0-9a-f]{32})/) || [])[1] || null;
 let dev = null;
-try {
-  dev = localStorage.getItem('hcpa_dev');
-  if (!/^[0-9a-f]{32}$/.test(dev || '')) {
-    dev = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
-    localStorage.setItem('hcpa_dev', dev);
-  }
-} catch (_) { dev = null; }
+try { dev = localStorage.getItem('hcpa_dev'); } catch (_) {}
+if (!/^[0-9a-f]{32}$/.test(dev || '')) dev = ck();
+if (!/^[0-9a-f]{32}$/.test(dev || '')) dev = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+try { localStorage.setItem('hcpa_dev', dev); } catch (_) {}
+document.cookie = 'hcpa_dev=' + dev + ';max-age=31536000;path=/;SameSite=Lax;Secure';
 const fromHome = window.navigator.standalone === true
   || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
   || /[?&]app=1\b/.test(location.search);
-if (fromHome) location.replace(EXEC_URL ? EXEC_URL + '?app=1' + (dev ? '&dev=' + dev : '') : APP_URL);
+if (fromHome) setTimeout(() => location.replace(EXEC_URL ? EXEC_URL + '?app=1&dev=' + dev : APP_URL), 300);  /* 等 0.3 秒讓手機把裝置碼存好 */
 </script>
 <style>
 :root{--g:#1f4d33;--g2:#3d6b3f;--gold:#c99a2e;--bg:#f6f4ee;--ink:#1d2a22;--mute:#5d6b62}
@@ -84,11 +84,12 @@ b.k{color:var(--g2)}
     </ol>
   </div>
 
-  <p class="sub" style="margin-top:22px;font-size:14px">之後從主畫面的會徽圖示打開，就會直接進入報名系統。<br>第一次請用 LINE 登入；登入完成後切回 App 即可。</p>
+  <p class="sub" style="margin-top:22px;font-size:14px">裝置碼末四碼：<span id="devtail"></span><br>之後從主畫面的會徽圖示打開，就會直接進入報名系統。<br>第一次請用 LINE 登入；登入完成後切回 App 即可。</p>
 </main>
 <script>
 {
   document.getElementById('go').href = APP_URL;
+  document.getElementById('devtail').textContent = dev.slice(-4);
   const ua = navigator.userAgent;
   const isIOS = /iPhone|iPad|iPod/.test(ua), isAndroid = /Android/.test(ua);
   if (/\bLine\//i.test(ua)) document.getElementById('inline').hidden = false;
