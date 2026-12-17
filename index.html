@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HCPA 球敘報名 入口頁（GitHub Pages 版 v42） -->
+<!-- HCPA 球敘報名 入口頁（GitHub Pages 版 v43） -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -40,7 +40,7 @@ const lineBack = qs.has('state') && (qs.has('code') || qs.has('error'));
 const embed = EXEC_URL && (fromHome || qs.has('go') || sid || lineBack);
 if (embed) {
   document.documentElement.classList.add('embed');
-  let src = EXEC_URL + '?app=1&dev=' + dev + (sid ? '&s=' + sid : '');
+  let src = EXEC_URL + '?app=1&dev=' + dev + (fromHome ? '&home=1' : '') + (sid ? '&s=' + sid : '');
   if (lineBack) {
     ['code', 'state', 'error'].forEach(k => { if (qs.get(k)) src += '&' + k + '=' + encodeURIComponent(qs.get(k)); });
     try { history.replaceState(null, '', location.pathname + '?go=1'); } catch (_) {}   /* 網址列不留登入碼 */
