@@ -20,20 +20,19 @@
 const APP_URL = 'https://is.gd/TrtZBq';
 const EXEC_URL = 'https://script.google.com/macros/s/AKfycbyOg7gNvPRbb3uWEsedvEBzukzBX6O4BDGkd_1U5wzefKHd3RzDKfW2KoUakNoc2LB1/exec';
 
-/* 主畫面 App 的登入保存在這一頁（iPhone 關掉 App 也不會消失） */
-const ls = { get: k => { try { return localStorage.getItem(k) } catch (_) { return null } },
-             set: (k, v) => { try { localStorage.setItem(k, v) } catch (_) {} },
-             del: k => { try { localStorage.removeItem(k) } catch (_) {} } };
-const q = new URLSearchParams(location.search);
-if (q.get('save')) ls.set('hcpa_tok', q.get('save'));
-if (q.get('logout')) ls.del('hcpa_tok');
+/* 主畫面 App 的裝置碼保存在這一頁（iPhone 關掉 App 也不會消失），系統用它記住這支手機的 LINE 登入 */
+let dev = null;
+try {
+  dev = localStorage.getItem('hcpa_dev');
+  if (!/^[0-9a-f]{32}$/.test(dev || '')) {
+    dev = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem('hcpa_dev', dev);
+  }
+} catch (_) { dev = null; }
 const fromHome = window.navigator.standalone === true
   || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
-  || q.get('app') === '1' || q.has('save') || q.has('logout');
-if (fromHome) {
-  const t = ls.get('hcpa_tok');
-  location.replace(EXEC_URL ? EXEC_URL + '?app=1' + (t ? '&t=' + encodeURIComponent(t) : '') : APP_URL);
-}
+  || /[?&]app=1\b/.test(location.search);
+if (fromHome) location.replace(EXEC_URL ? EXEC_URL + '?app=1' + (dev ? '&dev=' + dev : '') : APP_URL);
 </script>
 <style>
 :root{--g:#1f4d33;--g2:#3d6b3f;--gold:#c99a2e;--bg:#f6f4ee;--ink:#1d2a22;--mute:#5d6b62}
