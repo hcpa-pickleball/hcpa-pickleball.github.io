@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HCPA 球敘報名 入口頁（GitHub Pages 版 v60） -->
+<!-- HCPA 球敘報名 入口頁（GitHub Pages 版 v62） -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -55,9 +55,11 @@ if (embed) {
   });
 } else if (fromHome) location.replace(APP_URL);
 /* 報名系統告訴我們有幾則未讀通知 → 顯示在主畫面 App 圖示右上角（iPhone iOS 16.4 以上、已加入主畫面才有） */
+let lastBadge = 0;
 addEventListener('message', e => {
   if (!/^https:\/\/([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)$/.test(e.origin)) return;
   const n = e.data && typeof e.data.hcpaBadge === 'number' ? e.data.hcpaBadge : null; if (n === null) return;
+  lastBadge = n;
   try { if ('setAppBadge' in navigator) { n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch (_) {}
 });
 /* iPhone 規定：要先「允許通知」，App 圖示上的紅色數字才會出現 → 主畫面 App 第一次打開時，跳一個小按鈕請使用者按一下允許 */
@@ -66,7 +68,7 @@ if (fromHome && embed && 'Notification' in window && 'setAppBadge' in navigator 
   if (!skip) addEventListener('DOMContentLoaded', () => setTimeout(() => {
     document.body.insertAdjacentHTML('beforeend', '<div id="nask" role="dialog" aria-label="開啟通知"><span>🔔 開啟通知，App 圖示才會顯示未讀數字</span><button type="button" id="nyes">開啟</button><button type="button" id="nno" aria-label="不要">✕</button></div>');
     const box = document.getElementById('nask'), done = () => { box.remove(); try { localStorage.setItem('hcpa_nask', '1'); } catch (_) {} };
-    document.getElementById('nyes').onclick = () => { Notification.requestPermission().then(done, done); };
+    document.getElementById('nyes').onclick = () => { Notification.requestPermission().then(p => { if (p === 'granted' && lastBadge > 0) try { navigator.setAppBadge(lastBadge); } catch (_) {} done(); }, done); };   /* 允許後馬上補上目前的未讀數字 */
     document.getElementById('nno').onclick = done;
   }, 2500));
 }
