@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HCPA 球敘報名 入口頁（GitHub Pages 版 v62） -->
+<!-- HCPA 球敘報名 入口頁（GitHub Pages 版 v62・Cloudflare） -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -15,11 +15,14 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <script>
-/* ★ 報名系統網址 ★
-   APP_URL：分享用的短網址（電腦、Safari 點「前往報名系統」用）
-   EXEC_URL：Apps Script 正式部署網址（/exec 結尾），主畫面 App 用來保持登入 */
-const APP_URL = 'https://is.gd/TrtZBq';
-const EXEC_URL = 'https://script.google.com/macros/s/AKfycbyOg7gNvPRbb3uWEsedvEBzukzBX6O4BDGkd_1U5wzefKHd3RzDKfW2KoUakNoc2LB1/exec';
+/* ★ 報名系統網址（Cloudflare）★
+   APP_URL：電腦、Safari 點「前往報名系統」用
+   EXEC_URL：報名系統網址，主畫面 App 嵌入用、保持登入
+   退回 Google 版：把這兩行改回原本的網址
+     APP_URL  = 'https://is.gd/TrtZBq'
+     EXEC_URL = 'https://script.google.com/macros/s/AKfycbyOg7gNvPRbb3uWEsedvEBzukzBX6O4BDGkd_1U5wzefKHd3RzDKfW2KoUakNoc2LB1/exec' */
+const APP_URL = 'https://hcpa-signup.hcpa-pickleball.workers.dev/';
+const EXEC_URL = 'https://hcpa-signup.hcpa-pickleball.workers.dev/';
 
 /* 主畫面 App 的裝置碼保存在這一頁（iPhone 關掉 App 也不會消失），系統用它記住這支手機的 LINE 登入 */
 /* 裝置碼同時存在 localStorage 和 cookie（一年），任一個還在就沿用 */
@@ -33,7 +36,7 @@ document.cookie = 'hcpa_dev=' + dev + ';max-age=31536000;path=/;SameSite=Lax;Sec
 const fromHome = window.navigator.standalone === true
   || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
   || /[?&]app=1\b/.test(location.search);
-/* 報名系統嵌在這一頁裡打開：網址維持 github.io，也不會出現 Google 的提醒列 */
+/* 報名系統嵌在這一頁裡打開：網址維持 github.io */
 const qs = new URLSearchParams(location.search), sid = (qs.get('s') || '').replace(/[^\w-]/g, '');
 /* LINE 登入完成後會回到這一頁（帶 code、state），交給報名系統完成登入 */
 const lineBack = qs.has('state') && (qs.has('code') || qs.has('error'));
@@ -47,7 +50,7 @@ if (embed) {
   }
   addEventListener('DOMContentLoaded', () => {
     document.body.insertAdjacentHTML('afterbegin', '<div id="ld" role="status"><img src="logo.jpg" alt=""><i></i><span>載入中…</span><small id="ldh"></small></div>');
-    setTimeout(() => { const h = document.getElementById('ldh'); if (h) h.textContent = '第一次開啟或久未使用時，伺服器需要一點時間喚醒'; }, 5000);
+    setTimeout(() => { const h = document.getElementById('ldh'); if (h) h.textContent = '載入比較久，請檢查網路連線'; }, 5000);
     const f = document.createElement('iframe');
     f.addEventListener('load', () => { f.classList.add('on'); setTimeout(() => { const l = document.getElementById('ld'); if (l) l.remove(); }, 300); });
     f.src = src; f.title = 'HCPA 球敘報名'; f.allow = 'clipboard-write';
@@ -57,7 +60,7 @@ if (embed) {
 /* 報名系統告訴我們有幾則未讀通知 → 顯示在主畫面 App 圖示右上角（iPhone iOS 16.4 以上、已加入主畫面才有） */
 let lastBadge = 0;
 addEventListener('message', e => {
-  if (!/^https:\/\/([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)$/.test(e.origin)) return;
+  if (!/^https:\/\/(([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)|hcpa-signup\.hcpa-pickleball\.workers\.dev)$/.test(e.origin)) return;
   const n = e.data && typeof e.data.hcpaBadge === 'number' ? e.data.hcpaBadge : null; if (n === null) return;
   lastBadge = n;
   try { if ('setAppBadge' in navigator) { n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch (_) {}
