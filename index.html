@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HCPA 球敘報名 入口頁（GitHub Pages 版 v55） -->
+<!-- HCPA 球敘報名 入口頁（GitHub Pages 版 v56） -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -54,6 +54,12 @@ if (embed) {
     document.body.appendChild(f);
   });
 } else if (fromHome) location.replace(APP_URL);
+/* 報名系統告訴我們有幾則未讀通知 → 顯示在主畫面 App 圖示右上角（iPhone iOS 16.4 以上、已加入主畫面才有） */
+addEventListener('message', e => {
+  if (!/^https:\/\/([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)$/.test(e.origin)) return;
+  const n = e.data && typeof e.data.hcpaBadge === 'number' ? e.data.hcpaBadge : null; if (n === null) return;
+  try { if ('setAppBadge' in navigator) { n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch (_) {}
+});
 </script>
 <style>
 :root{--g:#1f4d33;--g2:#3d6b3f;--gold:#c99a2e;--bg:#f6f4ee;--ink:#1d2a22;--mute:#5d6b62}
