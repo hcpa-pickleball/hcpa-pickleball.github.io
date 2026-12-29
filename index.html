@@ -33,6 +33,11 @@ if (!/^[0-9a-f]{32}$/.test(dev || '')) dev = ck();
 if (!/^[0-9a-f]{32}$/.test(dev || '')) dev = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
 try { localStorage.setItem('hcpa_dev', dev); } catch (_) {}
 document.cookie = 'hcpa_dev=' + dev + ';max-age=31536000;path=/;SameSite=Lax;Secure';
+/* 畫面顏色（自動／淺色／深色）：在報名系統裡選，由這一頁記住，下次打開時用 th 帶給報名系統 */
+const okTheme = t => t === 'auto' || t === 'light' || t === 'dark';
+let theme = null;
+try { theme = localStorage.getItem('hcpa_theme'); } catch (_) {}
+if (!okTheme(theme)) theme = (document.cookie.match(/(?:^|;\s*)hcpa_theme=(auto|light|dark)/) || [])[1] || null;
 const fromHome = window.navigator.standalone === true
   || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
   || /[?&]app=1\b/.test(location.search);
@@ -43,7 +48,7 @@ const lineBack = qs.has('state') && (qs.has('code') || qs.has('error'));
 const embed = EXEC_URL && (fromHome || qs.has('go') || sid || lineBack);
 if (embed) {
   document.documentElement.classList.add('embed');
-  let src = EXEC_URL + '?app=1&dev=' + dev + (fromHome ? '&home=1' : '') + (sid ? '&s=' + sid : '');
+  let src = EXEC_URL + '?app=1&dev=' + dev + (fromHome ? '&home=1' : '') + (sid ? '&s=' + sid : '') + (theme ? '&th=' + theme : '');
   if (lineBack) {
     ['code', 'state', 'error'].forEach(k => { if (qs.get(k)) src += '&' + k + '=' + encodeURIComponent(qs.get(k)); });
     try { history.replaceState(null, '', location.pathname + '?go=1'); } catch (_) {}   /* 網址列不留登入碼 */
@@ -61,6 +66,11 @@ if (embed) {
 let lastBadge = 0;
 addEventListener('message', e => {
   if (!/^https:\/\/(([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)|hcpa-signup\.hcpa-pickleball\.workers\.dev)$/.test(e.origin)) return;
+  if (e.data && okTheme(e.data.hcpaTheme)) {
+    try { localStorage.setItem('hcpa_theme', e.data.hcpaTheme); } catch (_) {}
+    document.cookie = 'hcpa_theme=' + e.data.hcpaTheme + ';max-age=31536000;path=/;SameSite=Lax;Secure';
+    return;
+  }
   const n = e.data && typeof e.data.hcpaBadge === 'number' ? e.data.hcpaBadge : null; if (n === null) return;
   lastBadge = n;
   try { if ('setAppBadge' in navigator) { n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch (_) {}
